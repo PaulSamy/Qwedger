@@ -1,0 +1,50 @@
+<UserControl x:Class="Qwedger.Views.OverviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="700">
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Live System Overview" FontSize="28" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,30"/>
+
+        <UniformGrid Grid.Row="1" Columns="2" Rows="2">
+            <!-- CPU Card -->
+            <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderMuted}" BorderThickness="1" CornerRadius="12" Margin="10" Padding="20">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="CPU USAGE" Foreground="{StaticResource TextSecondary}" FontSize="12" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <TextBlock Text="{Binding LiveStats.CpuUsage}" Foreground="#0099FF" FontSize="48" FontWeight="Light"/>
+                </StackPanel>
+            </Border>
+
+            <!-- RAM Card -->
+            <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderMuted}" BorderThickness="1" CornerRadius="12" Margin="10" Padding="20">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="MEMORY USAGE" Foreground="{StaticResource TextSecondary}" FontSize="12" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <TextBlock Text="{Binding LiveStats.MemoryUsage}" Foreground="#27C93F" FontSize="48" FontWeight="Light"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Network Up Card -->
+            <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderMuted}" BorderThickness="1" CornerRadius="12" Margin="10" Padding="20">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="NETWORK UP" Foreground="{StaticResource TextSecondary}" FontSize="12" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <TextBlock Text="{Binding LiveStats.NetworkUp}" Foreground="#FFBD2E" FontSize="42" FontWeight="Light"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Network Down Card -->
+            <Border Background="{StaticResource CardBg}" BorderBrush="{StaticResource BorderMuted}" BorderThickness="1" CornerRadius="12" Margin="10" Padding="20">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="NETWORK DOWN" Foreground="{StaticResource TextSecondary}" FontSize="12" FontWeight="Bold" Margin="0,0,0,10"/>
+                    <TextBlock Text="{Binding LiveStats.NetworkDown}" Foreground="#FF5F56" FontSize="42" FontWeight="Light"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+    </Grid>
+</UserControl>
