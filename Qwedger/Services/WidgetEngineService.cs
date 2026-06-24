@@ -20,6 +20,7 @@ public class WidgetEngineService : BackgroundService
     private readonly HistoryDatabase _historyDb;
     private readonly Computer _computer;
     private readonly HttpClient _httpClient;
+    private readonly Dictionary<string, int> _apiFailures = new();
 
     public WidgetEngineService(WidgetViewModel viewModel, IConfigManager configManager, HistoryDatabase historyDb)
     {
@@ -51,13 +52,20 @@ public class WidgetEngineService : BackgroundService
                 if (!cfg.IsEnabled) continue;
 
                 bool isApi = cfg.Type == "ApiMonitor" || cfg.Type == "PingMonitor";
-                string title = cfg.Name ?? "Unknown";
-                if (!isApi)
+                string title = cfg.Name;
+                if (string.IsNullOrWhiteSpace(title))
                 {
-                    if (cfg.Sensor?.ToUpper() == "RAM") title = "RAM MEMORY:";
-                    else if (cfg.Sensor?.ToUpper() == "CPU") title = "CPU USAGE:";
-                    else if (cfg.Sensor?.ToUpper() == "GPU") title = "GPU USAGE:";
-                    else title = cfg.Sensor?.ToUpper() + ":";
+                    if (!isApi)
+                    {
+                        if (cfg.Sensor?.ToUpper() == "RAM") title = "RAM MEMORY:";
+                        else if (cfg.Sensor?.ToUpper() == "CPU") title = "CPU USAGE:";
+                        else if (cfg.Sensor?.ToUpper() == "GPU") title = "GPU USAGE:";
+                        else title = cfg.Sensor?.ToUpper() + ":";
+                    }
+                    else
+                    {
+                        title = "Unknown";
+                    }
                 }
 
                 _viewModel.Widgets.Add(new WidgetItemViewModel
@@ -69,8 +77,9 @@ public class WidgetEngineService : BackgroundService
                     Url = cfg.Url,
                     IsApi = isApi,
                     AccentColor = cfg.AccentColor ?? settings.AccentColor,
-                    TextColor = settings.TextColor,
-                    SubtextColor = settings.SubtextColor
+                    TitleColor = cfg.TitleColor ?? cfg.AccentColor ?? settings.AccentColor,
+                    TextColor = cfg.TextColor ?? settings.TextColor,
+                    SubtextColor = cfg.SubtextColor ?? settings.SubtextColor
                 });
             }
 
@@ -150,20 +159,29 @@ public class WidgetEngineService : BackgroundService
                     _ = _historyDb.SaveWidgetHistoryAsync(widget.Id, load.Value.Value, widget.Sensor);
                 }
             }
-            else if (widget.Sensor?.ToUpper() == "DISK")
+            else if (widget.Sensor?.ToUpper().StartsWith("DISK") == true)
             {
-                var disk = _computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.Storage);
-                if (disk != null)
+                var parts = widget.Sensor.Split(':');
+                var driveLetter = parts.Length > 1 ? parts[1].ToUpper().Replace("\\", "") : "C";
+                if (!driveLetter.EndsWith(":\\")) driveLetter += ":\\";
+
+                try
                 {
-                    var load = disk.Sensors.FirstOrDefault(s => s.SensorType == SensorType.Load);
-                    if (load?.Value != null)
+                    var drive = new System.IO.DriveInfo(driveLetter);
+                    if (drive.IsReady)
                     {
-                        widget.Value = $"{Math.Round(load.Value.Value, 0)}%";
-                        widget.Progress = load.Value.Value;
-                        widget.Title = $"DISK {disk.Name}:".ToUpper();
-                        _ = _historyDb.SaveWidgetHistoryAsync(widget.Id, load.Value.Value, disk.Name);
+                        var total = drive.TotalSize;
+                        var free = drive.AvailableFreeSpace;
+                        var used = total - free;
+                        var percent = (double)used / total * 100;
+                        
+                        widget.Value = $"{Math.Round(percent, 0)}%";
+                        widget.Progress = percent;
+                        widget.SubValue = $"{Math.Round(free / 1e9, 1)} GB Free of {Math.Round(total / 1e9, 1)} GB";
+                        _ = _historyDb.SaveWidgetHistoryAsync(widget.Id, percent, $"Drive {driveLetter}");
                     }
                 }
+                catch { }
             }
         }
     }
@@ -174,16 +192,15 @@ public class WidgetEngineService : BackgroundService
         foreach (var widget in apiWidgets)
         {
             if (string.IsNullOrEmpty(widget.Url)) continue;
+            bool success = false;
             try
             {
                 var response = await _httpClient.GetAsync(widget.Url, token);
-                widget.IsAlive = response.IsSuccessStatusCode;
-                _ = _historyDb.SaveWidgetHistoryAsync(widget.Id, widget.IsAlive ? 1 : 0, "Api Alive Status");
+                success = response.IsSuccessStatusCode;
             }
-            catch
-            {
-                widget.IsAlive = false;
-            }
+            catch { }
+
+            HandleApiResult(widget, success);
         }
     }
 
@@ -196,18 +213,40 @@ public class WidgetEngineService : BackgroundService
         foreach (var widget in pingWidgets)
         {
             if (string.IsNullOrEmpty(widget.Url)) continue;
+            bool success = false;
+            long rtt = 0;
             try
             {
                 var reply = await ping.SendPingAsync(widget.Url, 2000);
-                widget.IsAlive = reply.Status == IPStatus.Success;
-                if (widget.IsAlive)
-                {
-                    _ = _historyDb.SaveWidgetHistoryAsync(widget.Id, reply.RoundtripTime, "Ping ms");
-                }
+                success = reply.Status == IPStatus.Success;
+                rtt = reply.RoundtripTime;
             }
-            catch
+            catch { }
+
+            HandleApiResult(widget, success);
+            if (success)
+            {
+                _ = _historyDb.SaveWidgetHistoryAsync(widget.Id, rtt, "Ping ms");
+            }
+        }
+    }
+
+    private void HandleApiResult(WidgetItemViewModel widget, bool success)
+    {
+        if (success)
+        {
+            _apiFailures[widget.Id] = 0;
+            widget.IsAlive = true;
+            _ = _historyDb.SaveWidgetHistoryAsync(widget.Id, 1, "Alive Status");
+        }
+        else
+        {
+            var fails = _apiFailures.GetValueOrDefault(widget.Id, 0) + 1;
+            _apiFailures[widget.Id] = fails;
+            if (fails >= 3)
             {
                 widget.IsAlive = false;
+                _ = _historyDb.SaveWidgetHistoryAsync(widget.Id, 0, "Alive Status");
             }
         }
     }

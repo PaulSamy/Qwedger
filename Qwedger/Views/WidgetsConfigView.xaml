@@ -50,7 +50,23 @@
             <TextBox Text="{Binding Parent.GlobalSettings.SubtextColor}"/>
             
             <TextBlock Text="Font Family" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,2"/>
-            <TextBox Text="{Binding Parent.GlobalSettings.FontFamily}"/>
+            <TextBox Text="{Binding Parent.GlobalSettings.FontFamily}" Margin="0,0,0,15"/>
+
+            <TextBlock Text="Widget Background" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" Foreground="{StaticResource TextPrimary}"/>
+            
+            <CheckBox Content="Enable Blur &amp; Gradient" IsChecked="{Binding Parent.GlobalSettings.EnableWidgetBackground}" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,10"/>
+            
+            <TextBlock Text="Gradient Start" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,2"/>
+            <TextBox Text="{Binding Parent.GlobalSettings.BgGradientStart}"/>
+            
+            <TextBlock Text="Gradient End" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,2"/>
+            <TextBox Text="{Binding Parent.GlobalSettings.BgGradientEnd}"/>
+            
+            <TextBlock Text="Background Opacity" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,2"/>
+            <Slider Minimum="0" Maximum="1" Value="{Binding Parent.GlobalSettings.BackgroundOpacity}" TickFrequency="0.1" IsSnapToTickEnabled="True" Margin="0,0,0,10"/>
+            
+            <TextBlock Text="Advanced" FontSize="14" FontWeight="SemiBold" Margin="0,15,0,10" Foreground="{StaticResource TextPrimary}"/>
+            <Button Content="Open Widgets Data Folder" Command="{Binding OpenWidgetsFileCommand}" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Padding="15,8"/>
         </StackPanel>
         
         <!-- Divider -->
@@ -108,9 +124,19 @@
                                         <TextBox Text="{Binding Url}" Width="160" Margin="0" Height="28"/>
                                     </StackPanel>
                                     
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <TextBlock Text="Title Color" Width="70" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="12"/>
+                                        <TextBox Text="{Binding TitleColor}" Width="100" Margin="0" Height="28"/>
+                                    </StackPanel>
+                                    
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <TextBlock Text="Text Color" Width="70" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="12"/>
+                                        <TextBox Text="{Binding TextColor}" Width="100" Margin="0" Height="28"/>
+                                    </StackPanel>
+                                    
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="Accent" Width="60" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="12"/>
-                                        <TextBox Text="{Binding AccentColor}" Width="100" Margin="0" Height="28"/>
+                                        <TextBlock Text="Subtext Color" Width="70" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="12"/>
+                                        <TextBox Text="{Binding SubtextColor}" Width="100" Margin="0" Height="28"/>
                                     </StackPanel>
                                 </StackPanel>
                             </Grid>

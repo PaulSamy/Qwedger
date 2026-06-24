@@ -30,6 +30,12 @@
                         <TextBlock Text="Global Widget Opacity" Foreground="{StaticResource TextSecondary}" Margin="0,15,0,5" FontWeight="Bold"/>
                         <Slider Minimum="0.1" Maximum="1.0" Value="{Binding Settings.GlobalOpacity}" TickFrequency="0.1" IsSnapToTickEnabled="True" Margin="0,0,0,30"/>
 
+                        <TextBlock Text="Advanced Configuration" Foreground="{StaticResource TextSecondary}" Margin="0,15,0,5" FontWeight="Bold"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,30">
+                            <Button Content="Edit Settings.json" Command="{Binding OpenSettingsFileCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0"/>
+                            <Button Content="Edit Profiles.json" Command="{Binding OpenProfilesFileCommand}" Style="{StaticResource SecondaryButton}"/>
+                        </StackPanel>
+
                         <!-- Save -->
                         <Button Content="Save Settings" Command="{Binding SaveCommand}" Style="{StaticResource AccentButton}" Padding="10"/>
                     </StackPanel>

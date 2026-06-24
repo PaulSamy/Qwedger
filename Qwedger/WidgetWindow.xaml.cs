@@ -1,7 +1,9 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
+using Qwedger.ViewModels;
 
 namespace Qwedger;
 
@@ -23,6 +25,53 @@ public partial class WidgetWindow : Window
     public WidgetWindow()
     {
         InitializeComponent();
+        Loaded += WidgetWindow_Loaded;
+        Closed += WidgetWindow_Closed;
+    }
+
+    private void WidgetWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        var vm = (WidgetViewModel)DataContext;
+        Qwedger.Helpers.WindowBlur.EnableBlur(this, vm.GlobalSettings.EnableWidgetBackground);
+        
+        vm.PropertyChanged += (s, ev) =>
+        {
+            if (ev.PropertyName == nameof(vm.GlobalSettings))
+            {
+                Qwedger.Helpers.WindowBlur.EnableBlur(this, vm.GlobalSettings.EnableWidgetBackground);
+            }
+        };
+    }
+
+    private void WidgetWindow_Closed(object? sender, EventArgs e)
+    {
+    }
+
+    [DllImport("gdi32.dll")]
+    private static extern IntPtr CreateRoundRectRgn(int nLeftRect, int nTopRect, int nRightRect, int nBottomRect, int nWidthEllipse, int nHeightEllipse);
+
+    [DllImport("user32.dll")]
+    private static extern int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, bool bRedraw);
+
+    private void UpdateRegion()
+    {
+        var helper = new WindowInteropHelper(this);
+        if (helper.Handle != IntPtr.Zero && this.ActualWidth > 0 && this.ActualHeight > 0)
+        {
+            var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(this);
+            int w = (int)(this.ActualWidth * dpi.DpiScaleX);
+            int h = (int)(this.ActualHeight * dpi.DpiScaleY);
+            int r = (int)(24 * dpi.DpiScaleX); // CornerRadius=12 -> diameter=24
+
+            IntPtr hrgn = CreateRoundRectRgn(0, 0, w, h, r, r);
+            SetWindowRgn(helper.Handle, hrgn, true);
+        }
+    }
+
+    protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+    {
+        base.OnRenderSizeChanged(sizeInfo);
+        UpdateRegion();
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -65,19 +114,19 @@ public partial class WidgetWindow : Window
                 top = screen.WorkingArea.Top;
                 break;
             case "TopRight":
-                left = screen.WorkingArea.Right - this.Width;
+                left = screen.WorkingArea.Right - this.ActualWidth;
                 top = screen.WorkingArea.Top;
                 break;
             case "BottomLeft":
                 left = screen.WorkingArea.Left;
-                top = screen.WorkingArea.Bottom - this.Height;
+                top = screen.WorkingArea.Bottom - this.ActualHeight;
                 break;
             case "BottomRight":
-                left = screen.WorkingArea.Right - this.Width;
-                top = screen.WorkingArea.Bottom - this.Height;
+                left = screen.WorkingArea.Right - this.ActualWidth;
+                top = screen.WorkingArea.Bottom - this.ActualHeight;
                 break;
             default:
-                left = screen.WorkingArea.Right - this.Width;
+                left = screen.WorkingArea.Right - this.ActualWidth;
                 top = screen.WorkingArea.Top;
                 break;
         }

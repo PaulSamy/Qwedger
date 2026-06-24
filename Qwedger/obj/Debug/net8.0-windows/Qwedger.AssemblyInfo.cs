@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Queryo")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+549548f428279f60346fe26befaf02f57af8c247")]
 [assembly: System.Reflection.AssemblyProductAttribute("Qwedger")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Qwedger")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

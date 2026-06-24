@@ -25,7 +25,26 @@ public class OverviewViewModel : BaseViewModel
 public class WidgetsConfigViewModel : BaseViewModel 
 { 
     public DashboardViewModel Parent { get; }
-    public WidgetsConfigViewModel(DashboardViewModel parent) { Parent = parent; }
+    public ICommand OpenWidgetsFileCommand { get; }
+
+    public WidgetsConfigViewModel(DashboardViewModel parent) 
+    { 
+        Parent = parent; 
+        
+        OpenWidgetsFileCommand = new RelayCommand((_) => 
+        {
+            // Widgets are stored in individual files under Config/Widgets/ or all in a single config
+            // The user asked about "widgets.json" which might not be used, but let's open the config folder
+            var path = System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData), "Qwedger", "Config", "Widgets");
+            if (!System.IO.Directory.Exists(path)) System.IO.Directory.CreateDirectory(path);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "explorer.exe",
+                Arguments = $"\"{path}\"",
+                UseShellExecute = true
+            });
+        });
+    }
 }
 
 public class ThemesViewModel : BaseViewModel 
@@ -94,6 +113,8 @@ public class SettingsViewModel : BaseViewModel
     }
 
     public ICommand SaveCommand { get; }
+    public ICommand OpenSettingsFileCommand { get; }
+    public ICommand OpenProfilesFileCommand { get; }
 
     public SettingsViewModel(IConfigManager configManager) 
     { 
@@ -103,6 +124,28 @@ public class SettingsViewModel : BaseViewModel
         SaveCommand = new RelayCommand(async (_) => 
         {
             await _configManager.SaveSettingsAsync(_settings);
+        });
+
+        OpenSettingsFileCommand = new RelayCommand((_) => 
+        {
+            var path = System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData), "Qwedger", "Config", "settings.json");
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "notepad.exe",
+                Arguments = $"\"{path}\"",
+                UseShellExecute = true
+            });
+        });
+
+        OpenProfilesFileCommand = new RelayCommand((_) => 
+        {
+            var path = System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.ApplicationData), "Qwedger", "Config", "profiles.json");
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "notepad.exe",
+                Arguments = $"\"{path}\"",
+                UseShellExecute = true
+            });
         });
     }
 }

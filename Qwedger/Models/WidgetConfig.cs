@@ -21,6 +21,9 @@ public class WidgetConfig
     public string? Url { get; set; }
     public string? Sensor { get; set; }
     public string? AccentColor { get; set; }
+    public string? TitleColor { get; set; }
+    public string? TextColor { get; set; }
+    public string? SubtextColor { get; set; }
 }
 
 public class WidgetPosition

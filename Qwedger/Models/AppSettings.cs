@@ -19,6 +19,11 @@ public class AppSettings
     public string SubtextColor { get; set; } = "#888888";
     public string FontFamily { get; set; } = "Segoe UI";
     
+    public bool EnableWidgetBackground { get; set; } = true;
+    public string BgGradientStart { get; set; } = "#33000000";
+    public string BgGradientEnd { get; set; } = "#66000000";
+    public double BackgroundOpacity { get; set; } = 0.8;
+    
     public class HotkeySettings
     {
         public string ToggleWidgets { get; set; } = "Ctrl+Alt+W";

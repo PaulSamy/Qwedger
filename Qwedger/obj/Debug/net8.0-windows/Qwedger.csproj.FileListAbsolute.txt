@@ -146,3 +146,4 @@ D:\Projects\C#\Qwedger\Qwedger\obj\Debug\net8.0-windows\Views\WidgetsConfigView.
 D:\Projects\C#\Qwedger\Qwedger\obj\Debug\net8.0-windows\GeneratedInternalTypeHelper.g.cs
 D:\Projects\C#\Qwedger\Qwedger\obj\Debug\net8.0-windows\Qwedger_MarkupCompile.lref
 D:\Projects\C#\Qwedger\Qwedger\obj\Debug\net8.0-windows\App.baml
+D:\Projects\C#\Qwedger\Qwedger\obj\Debug\net8.0-windows\Qwedger.sourcelink.json

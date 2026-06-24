@@ -19,6 +19,13 @@ public class WidgetItemViewModel : INotifyPropertyChanged
         set { _accentColor = value; OnPropertyChanged(); }
     }
 
+    private string _titleColor = "#00BFFF";
+    public string TitleColor
+    {
+        get => _titleColor;
+        set { _titleColor = value; OnPropertyChanged(); }
+    }
+
     private string _textColor = "#FFFFFF";
     public string TextColor
     {

@@ -1,15 +1,35 @@
 <Window x:Class="Qwedger.WidgetWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Qwedger" Height="800" Width="300"
+        xmlns:controls="clr-namespace:Qwedger.Controls"
+        Title="Qwedger" Width="300" SizeToContent="Height"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="False" ShowInTaskbar="False" Icon="AppIcon.ico"
         FontFamily="{Binding GlobalSettings.FontFamily}">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style x:Key="BackgroundVisibility" TargetType="Border">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding GlobalSettings.EnableWidgetBackground}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
 
-    <ItemsControl ItemsSource="{Binding Widgets}" Margin="15">
+    <Grid>
+        <!-- The background container (will be tinted by our gradient and blurred by DWM) -->
+        <Border Style="{StaticResource BackgroundVisibility}" Opacity="{Binding GlobalSettings.BackgroundOpacity}" CornerRadius="12">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="{Binding GlobalSettings.BgGradientStart}" Offset="0.0" />
+                    <GradientStop Color="{Binding GlobalSettings.BgGradientEnd}" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <ItemsControl ItemsSource="{Binding Widgets}" Margin="15">
         <ItemsControl.ItemTemplate>
             <DataTemplate>
                 <Grid Margin="0,0,0,15">
@@ -17,7 +37,7 @@
                     <!-- Hardware Widget -->
                     <StackPanel Visibility="{Binding IsHardware, Converter={StaticResource BoolToVis}}">
                         <Grid>
-                            <TextBlock Text="{Binding Title}" Foreground="{Binding AccentColor}" FontSize="14" FontWeight="Bold" HorizontalAlignment="Left"/>
+                            <TextBlock Text="{Binding Title}" Foreground="{Binding TitleColor}" FontSize="14" FontWeight="Bold" HorizontalAlignment="Left"/>
                             <TextBlock Text="{Binding Value}" Foreground="{Binding TextColor}" FontSize="14" FontWeight="Bold" HorizontalAlignment="Right"/>
                         </Grid>
                         
@@ -38,7 +58,7 @@
                         </TextBlock>
 
                         <!-- Progress Bar -->
-                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" Height="2" BorderThickness="0" Background="#333333" Foreground="{Binding AccentColor}"/>
+                        <ProgressBar controls:AnimatedProgress.Value="{Binding Progress}" Minimum="0" Maximum="100" Height="2" BorderThickness="0" Background="#333333" Foreground="{Binding AccentColor}"/>
                     </StackPanel>
 
                     <!-- API Widget -->
@@ -73,4 +93,5 @@
             </DataTemplate>
         </ItemsControl.ItemTemplate>
     </ItemsControl>
+    </Grid>
 </Window>
