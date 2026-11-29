@@ -28,13 +28,13 @@
     },
     {
       "Type": "PingMonitor",
-      "Name": "Main VPS",
-      "Url": "92.113.27.26"
+      "Name": "Main Server",
+      "Url": "203.0.113.10"
     },
     {
       "Type": "PingMonitor",
-      "Name": "Games VPS",
-      "Url": "76.13.7.126"
+      "Name": "Game Server",
+      "Url": "203.0.113.20"
     }
   ]
 }
